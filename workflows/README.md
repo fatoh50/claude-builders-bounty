@@ -37,8 +37,11 @@ GitHub fetch nodes use **Always Output Data** so a quiet week still produces a s
 
 ```bash
 node workflows/tests/validate-workflow.mjs
+node workflows/tests/collect-github-data.test.mjs
 jq empty workflows/n8n-weekly-dev-summary.json
 ```
+
+CI runs the same checks on every PR that touches `workflows/**`.
 
 ## Test evidence
 

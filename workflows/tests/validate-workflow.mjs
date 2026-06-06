@@ -20,8 +20,9 @@ const nodeTypes = workflow.nodes.map((n) => n.type);
 const nodeNames = workflow.nodes.map((n) => n.name);
 
 assert(workflow.name, 'workflow has a name');
-assert(workflow.nodes.length >= 9, 'workflow has enough nodes');
+assert(Array.isArray(workflow.nodes) && workflow.nodes.length >= 9, 'workflow has enough nodes');
 assert(nodeTypes.includes('n8n-nodes-base.scheduleTrigger'), 'has schedule trigger');
+assert(nodeTypes.filter((t) => t === 'n8n-nodes-base.httpRequest').length >= 4, 'has GitHub + Claude + delivery HTTP nodes');
 assert(nodeNames.includes('Merge GitHub Results'), 'merges parallel GitHub fetches');
 assert(nodeNames.includes('Generate Summary with Claude'), 'has Claude API node');
 
@@ -52,6 +53,10 @@ const buildRequest = workflow.nodes.find((n) => n.name === 'Build Claude Request
 assert(buildRequest?.parameters?.mode === 'runOnceForAllItems', 'Build Claude Request runs once after merge');
 assert(buildRequest?.parameters?.jsCode?.includes('collectRecords'), 'collects all GitHub HTTP items');
 assert(buildRequest?.parameters?.jsCode?.includes('merged_at'), 'filters merged PRs by date');
+
+const connections = Object.keys(workflow.connections || {});
+assert(connections.includes('Weekly Friday 5pm Trigger'), 'trigger is wired');
+assert(connections.includes('Generate Summary with Claude'), 'Claude node is wired');
 
 if (failures.length) {
   console.error('FAILED:\n- ' + failures.join('\n- '));
